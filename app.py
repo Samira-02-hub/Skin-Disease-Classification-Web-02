@@ -4,8 +4,10 @@ import joblib
 import numpy as np
 import streamlit as st
 import tensorflow as tf
+from huggingface_hub import hf_hub_download
 from tensorflow.keras.applications import EfficientNetB0
 from tensorflow.keras.applications.efficientnet import preprocess_input
+
 
 st.set_page_config(page_title="Skin Disease AI (ML + DL)", layout="wide")
 st.title("Skin Disease Classification System (ML + DL)")
@@ -28,7 +30,8 @@ def load_assets():
     ml_extractor = EfficientNetB0(weights="imagenet", include_top=False, pooling="avg", input_shape=(224, 224, 3))
 
     # 2. Load separate DL model and class_names.json
-    dl_model = tf.keras.models.load_model("Skin_Disease_EfficientNetB0.keras")
+  dl_path = hf_hub_download(repo_id="Samira-02-hub/skin-disease-models", filename="Skin_Disease_EfficientNetB0.keras")
+    dl_model = tf.keras.models.load_model(dl_path)
     with open("class_names.json", "r") as f:
         dl_classes = json.load(f)
 
