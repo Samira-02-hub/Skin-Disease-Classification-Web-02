@@ -7,7 +7,7 @@ import tensorflow as tf
 from huggingface_hub import hf_hub_download
 from tensorflow.keras.applications import EfficientNetB0
 from tensorflow.keras.applications.efficientnet import preprocess_input
-from scimage.feature import hog, loacl_binary_pattern
+from skimage.feature import hog, loacl_binary_pattern
 
 
 st.set_page_config(page_title="Skin Disease AI (ML + DL)", layout="wide")
