@@ -17,8 +17,11 @@ st.write("Upload a skin image to compare predictions from our **Machine Learning
 @st.cache_resource
 def load_assets():
     # 1. Load separate ML model and LabelEncoder
-    ml_loaded = joblib.load("best_skin_ml_model.pkl")
-    le = joblib.load("label_encoder.pkl")
+    # 1. Load separate ML model and LabelEncoder from Hugging Face
+    ml_path = hf_hub_download(repo_id="Dolphin-Bubu02/skin-disease-model", filename="best_skin_ml_model.pkl")
+    le_path = hf_hub_download(repo_id="Dolphin-Bubu02/skin-disease-model", filename="label_encoder.pkl")
+    ml_loaded = joblib.load(ml_path)
+    le = joblib.load(le_path)
 
     # Handle both dictionary bundle or direct model file
     if isinstance(ml_loaded, dict):
