@@ -7,6 +7,7 @@ import tensorflow as tf
 from huggingface_hub import hf_hub_download
 from tensorflow.keras.applications import EfficientNetB0
 from tensorflow.keras.applications.efficientnet import preprocess_input
+from scikit.feature import hog, loacl_binary_pattern
 
 
 st.set_page_config(page_title="Skin Disease AI (ML + DL)", layout="wide")
@@ -58,14 +59,39 @@ if uploaded_file is not None:
     with col2:
         st.image(enhanced_rgb, caption="CLAHE Preprocessed Image", use_container_width=True)
 
-    # --- ML Model Prediction ---
-    ml_input = preprocess_input(enhanced_rgb.astype(np.float32))
-    ml_features = ml_extractor.predict(np.expand_dims(ml_input, axis=0), verbose=0)
+    # --- ML Model Prediction (1870 features: Color Hist + HOG + LBP) ---
+    img_128 = cv2.resize(enhanced_rgb, (128, 128))
+    ml_feat_list = []
+
+    # 1. Color Histogram (96 features)
+    for channel in range(3):
+        hist = cv2.calcHist([img_128], [channel], None, [32], [0, 256])
+        hist = cv2.normalize(hist, hist).flatten()
+        ml_feat_list.extend(hist)
+
+    # 2. HOG Features (1764 features)
+    gray = cv2.cvtColor(img_128, cv2.COLOR_RGB2GRAY)
+    hog_features = hog(
+        gray,
+        orientations=9,
+        pixels_per_cell=(16, 16),
+        cells_per_block=(2, 2),
+        block_norm='L2-Hys'
+    )
+    ml_feat_list.extend(hog_features)
+
+    # 3. LBP Texture Features (10 features)
+    lbp = local_binary_pattern(gray, P=8, R=1, method='uniform')
+    lbp_hist, _ = np.histogram(lbp.ravel(), bins=np.arange(0, 11), range=(0, 10))
+    lbp_hist = lbp_hist.astype(float)
+    lbp_hist /= (lbp_hist.sum() + 1e-7)
+    ml_feat_list.extend(lbp_hist)
+
+    ml_features = np.array(ml_feat_list, dtype=np.float32).reshape(1, -1)
     if scaler is not None:
         ml_features = scaler.transform(ml_features)
     ml_pred_idx = ml_model.predict(ml_features)[0]
     ml_disease = le.inverse_transform([ml_pred_idx])[0]
-
     # --- DL Model Prediction ---
     dl_input = preprocess_input(rgb_224.astype(np.float32))
     dl_probs = dl_model.predict(np.expand_dims(dl_input, axis=0), verbose=0)[0]
