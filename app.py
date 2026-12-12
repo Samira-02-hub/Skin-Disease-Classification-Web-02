@@ -21,7 +21,7 @@ def load_assets():
     
     # Handle both dictionary bundle or direct model file
     if isinstance(ml_loaded, dict):
-    ml_model = ml_loaded["model"]
+        ml_model = ml_loaded["model"]
     scaler = ml_loaded.get("scaler", None)
     else:
     ml_model = ml_loaded
