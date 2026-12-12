@@ -18,25 +18,24 @@ def load_assets():
     # 1. Load separate ML model and LabelEncoder
     ml_loaded = joblib.load("best_skin_ml_model.pkl")
     le = joblib.load("label_encoder.pkl")
-    
+
     # Handle both dictionary bundle or direct model file
-      if isinstance(ml_loaded, dict):
-              ml_model = ml_loaded["model"]
-        scaler = ml_loaded.get("scaler", None)  
-      else:
-              ml_model = ml_loaded
+    if isinstance(ml_loaded, dict):
+        ml_model = ml_loaded["model"]
+        scaler = ml_loaded.get("scaler", None)
+    else:
+        ml_model = ml_loaded
         scaler = None
 
     ml_extractor = EfficientNetB0(weights="imagenet", include_top=False, pooling="avg", input_shape=(224, 224, 3))
 
     # 2. Load separate DL model and class_names.json
-dl_path = hf_hub_download(repo_id="Samira-02-hub/skin-disease-models", filename="Skin_Disease_EfficientNetB0.keras")
-dl_model = tf.keras.models.load_model(dl_path)
+    dl_path = hf_hub_download(repo_id="Samira-02-hub/skin-disease-models", filename="Skin_Disease_EfficientNetB0.keras")
+    dl_model = tf.keras.models.load_model(dl_path)
     with open("class_names.json", "r") as f:
-    dl_classes = json.load(f)
+        dl_classes = json.load(f)
 
     return ml_model, scaler, le, ml_extractor, dl_model, dl_classes
-
 ml_model, scaler, le, ml_extractor, dl_model, dl_classes = load_assets()
 
 uploaded_file = st.file_uploader("Choose a skin lesion image (JPG/PNG)...", type=["jpg", "jpeg", "png"])
